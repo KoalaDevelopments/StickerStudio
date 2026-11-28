@@ -11,7 +11,7 @@ struct StickerStudioApp: App {
 
     enum Route: Hashable {
         case gallery, createPack
-        case pack(UUID), editPack(UUID), newSticker(UUID)
+        case pack(UUID), editPack(UUID), newSticker(UUID), newAnimatedSticker(UUID)
     }
 
     var body: some Scene {
@@ -26,11 +26,12 @@ struct StickerStudioApp: App {
                             PackDetailView(
                                 repository: repository, packID: id,
                                 onEdit: { path.append(.editPack($0.id)) },
-                                onAddSticker: { path.append(.newSticker($0.id)) },
+                                onAddSticker: { path.append($0.kind == .animated ? .newAnimatedSticker($0.id) : .newSticker($0.id)) },
                                 onAddToWhatsApp: { _ in toast = "O envio ao WhatsApp chega com a integração do core." },
                                 onClose: { path.removeLast() }
                             )
                         case .newSticker(let id): StickerEditorView(repository: repository, packID: id) { path.removeLast() }
+                        case .newAnimatedSticker(let id): AnimatedEditorView(repository: repository, packID: id) { path.removeLast() }
                         case .editPack(let id): EditPackLoader(repository: repository, id: id) { path.removeLast() }
                         }
                     }
