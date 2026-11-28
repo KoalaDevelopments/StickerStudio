@@ -92,3 +92,12 @@ fun crop(bitmap: Bitmap, state: CropState): Bitmap {
     val y = (-top / base).toInt().coerceIn(0, bitmap.height - size)
     return Bitmap.createBitmap(bitmap, x, y, size, size)
 }
+
+/** The square the user framed, as fractions of [bitmap]'s size, as the animated encoder expects it. */
+fun normalizedCrop(bitmap: Bitmap, state: CropState): android.graphics.RectF {
+    val base = state.side / min(bitmap.width, bitmap.height) * state.scale
+    val left = -(state.side / 2 + state.offset.x - bitmap.width * base / 2) / base
+    val top = -(state.side / 2 + state.offset.y - bitmap.height * base / 2) / base
+    val size = state.side / base
+    return android.graphics.RectF(left / bitmap.width, top / bitmap.height, (left + size) / bitmap.width, (top + size) / bitmap.height)
+}

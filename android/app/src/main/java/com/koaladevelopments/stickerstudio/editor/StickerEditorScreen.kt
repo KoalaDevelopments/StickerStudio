@@ -163,7 +163,7 @@ fun StickerEditorScreen(repository: PackRepository, packId: UUID, onDone: () -> 
                     }
                     Step.Emojis -> {
                         Preview(bitmap, crop)
-                        EmojiStep(emojis)
+                        EmojiPicker(emojis)
                     }
                 }
             }
@@ -211,7 +211,7 @@ private fun ComingSoon(text: String) {
 
 /** 1 to 3 emojis for WhatsApp's sticker search. The first suggestion comes selected so the flow never stalls. */
 @Composable
-private fun EmojiStep(selected: MutableList<String>) {
+internal fun EmojiPicker(selected: MutableList<String>) {
     val c = KODevTheme.colors
     val max = WhatsAppLimits.EMOJIS_PER_STICKER.last
     Column(verticalArrangement = Arrangement.spacedBy(KODevSpace.space2)) {
