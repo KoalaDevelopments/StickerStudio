@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import com.koaladevelopments.kodevui.KODevSpace
 import com.koaladevelopments.kodevui.KODevToast
 import com.koaladevelopments.stickerstudio.packs.PackDetailScreen
+import com.koaladevelopments.stickerstudio.editor.StickerEditorScreen
 import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.parcelize.Parcelize
@@ -38,6 +39,7 @@ private sealed interface Screen : Parcelable {
     @Parcelize data object Gallery : Screen
     @Parcelize data class Pack(val id: UUID) : Screen
     @Parcelize data class EditPack(val id: UUID) : Screen
+    @Parcelize data class NewSticker(val id: UUID) : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -58,10 +60,11 @@ class MainActivity : ComponentActivity() {
                     val back = {
                         screen = when (val current = screen) {
                             is Screen.EditPack -> Screen.Pack(current.id)
+                            is Screen.NewSticker -> Screen.Pack(current.id)
                             else -> Screen.Packs
                         }
                     }
-                    if (screen != Screen.Packs) BackHandler(onBack = back)
+                    if (screen != Screen.Packs && screen !is Screen.NewSticker) BackHandler(onBack = back)
                     when (val current = screen) {
                         Screen.Packs -> PackListScreen(
                             repository = repository,
@@ -74,10 +77,11 @@ class MainActivity : ComponentActivity() {
                         is Screen.Pack -> PackDetailScreen(
                             repository, current.id,
                             onEdit = { screen = Screen.EditPack(it.id) },
-                            onAddSticker = { toast = "O editor de figurinhas chega na próxima etapa." },
+                            onAddSticker = { screen = Screen.NewSticker(it.id) },
                             onAddToWhatsApp = { toast = "O envio ao WhatsApp chega com a integração do core." },
                             onClose = back,
                         )
+                        is Screen.NewSticker -> StickerEditorScreen(repository, current.id, onDone = back)
                         is Screen.EditPack -> PackFormScreen(repository, repository.packs.value.firstOrNull { it.id == current.id }, onDone = back)
                     }
                     toast?.let { text ->

@@ -47,6 +47,12 @@ import com.koaladevelopments.stickerstudio.domain.Sticker
 import com.koaladevelopments.stickerstudio.domain.StickerPack
 import com.koaladevelopments.stickerstudio.domain.WhatsAppLimits
 import com.koaladevelopments.stickerstudio.domain.validate
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import com.koaladevelopments.stickerstudio.editor.StickerStorage
+import java.io.File
 import java.util.Collections
 import java.util.UUID
 import kotlinx.coroutines.launch
@@ -66,6 +72,7 @@ fun PackDetailScreen(
 ) {
     val c = KODevTheme.colors
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val packs by repository.packs.collectAsState()
     val pack = packs.firstOrNull { it.id == packId } ?: return
     var organizing by remember { mutableStateOf(false) }
@@ -112,7 +119,7 @@ fun PackDetailScreen(
                             val cellModifier = Modifier.weight(1f).aspectRatio(1f)
                             if (cell is Sticker) {
                                 StickerTile(
-                                    cell, index, organizing, pack.stickers.size, cellModifier,
+                                    cell, StickerStorage.file(context, pack.id, cell.image), index, organizing, pack.stickers.size, cellModifier,
                                     onMove = { offset ->
                                         val list = pack.stickers.toMutableList()
                                         Collections.swap(list, index, index + offset)
@@ -192,6 +199,7 @@ fun PackStatusTag(status: PackStatus) = when (status) {
 @Composable
 private fun StickerTile(
     sticker: Sticker,
+    file: File,
     index: Int,
     organizing: Boolean,
     count: Int,
@@ -200,10 +208,15 @@ private fun StickerTile(
     onDelete: () -> Unit,
 ) {
     val c = KODevTheme.colors
-    // ponytail: emoji placeholder until the core storage exposes sticker files to load thumbnails from (#3).
+    val thumbnail = remember(file) { BitmapFactory.decodeFile(file.path)?.asImageBitmap() }
     Box(modifier.background(c.bgRaised).semantics { contentDescription = "Figurinha ${index + 1}" }) {
-        Text(sticker.emojis.firstOrNull() ?: "", fontSize = 40.sp, modifier = Modifier.align(Alignment.Center))
-        Text("${index + 1}", style = KODevType.caption.copy(letterSpacing = 0.sp), color = c.inkMuted, modifier = Modifier.padding(KODevSpace.space1))
+        // Sample packs have no files: their tiles show the first emoji.
+        if (thumbnail != null) Image(thumbnail, null, Modifier.fillMaxSize())
+        else Text(sticker.emojis.firstOrNull() ?: "", fontSize = 40.sp, modifier = Modifier.align(Alignment.Center))
+        Text(
+            "${index + 1}", style = KODevType.caption.copy(letterSpacing = 0.sp), color = c.inkMuted,
+            modifier = Modifier.background(c.bgRaised).padding(horizontal = KODevSpace.space1),
+        )
         if (organizing) {
             Column(Modifier.fillMaxSize().background(c.bg.copy(alpha = 0.6f))) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
