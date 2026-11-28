@@ -69,7 +69,7 @@ struct PackDetailView: View {
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: KODevSpace.space2), count: 3), spacing: KODevSpace.space2) {
                     ForEach(Array(pack.stickers.enumerated()), id: \.element.id) { index, sticker in
-                        StickerTile(sticker: sticker, index: index, organizing: organizing,
+                        StickerTile(sticker: sticker, url: StickerStorage.url(of: sticker.image, in: pack.id), index: index, organizing: organizing,
                                     canMoveLeft: index > 0, canMoveRight: index < pack.stickers.count - 1,
                                     onMove: { move(from: index, by: $0) },
                                     onDelete: { stickerToDelete = sticker.id })
@@ -168,6 +168,7 @@ struct PackStatusTag: View {
 
 private struct StickerTile: View {
     let sticker: Sticker
+    let url: URL?
     let index: Int
     let organizing: Bool
     let canMoveLeft: Bool
@@ -176,13 +177,18 @@ private struct StickerTile: View {
     let onDelete: () -> Void
 
     var body: some View {
-        // ponytail: emoji placeholder until the core storage exposes sticker
-        // files to load thumbnails from (#3).
         KODevColors.bgRaised
             .aspectRatio(1, contentMode: .fit)
-            .overlay { Text(sticker.emojis.first ?? "").font(.system(size: 40)) }
+            .overlay {
+                // Sample packs have no files: their tiles show the first emoji.
+                if let url, let image = UIImage(contentsOfFile: url.path(percentEncoded: false)) {
+                    Image(uiImage: image).resizable().scaledToFit()
+                } else {
+                    Text(sticker.emojis.first ?? "").font(.system(size: 40))
+                }
+            }
             .overlay(alignment: .topLeading) {
-                Text("\(index + 1)").kodevType(KODevType.caption.tracking(0)).foregroundStyle(KODevColors.inkMuted).padding(KODevSpace.space1)
+                Text("\(index + 1)").kodevType(KODevType.caption.tracking(0)).foregroundStyle(KODevColors.inkMuted).padding(.horizontal, KODevSpace.space1).background(KODevColors.bgRaised)
             }
             .overlay {
                 if organizing {
