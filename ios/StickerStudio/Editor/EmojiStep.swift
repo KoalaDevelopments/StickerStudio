@@ -18,7 +18,8 @@ struct EmojiStep: View {
                 .kodevType(KODevType.caption.tracking(0))
                 .foregroundStyle(KODevColors.inkMuted)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: KODevSpace.space1), count: 6), spacing: KODevSpace.space1) {
-                ForEach(Self.suggestions, id: \.self) { emoji in
+                // Picked emojis outside the suggestions come first, so they can be unpicked.
+                ForEach(selected.filter { !Self.suggestions.contains($0) } + Self.suggestions, id: \.self) { emoji in
                     let isOn = selected.contains(emoji)
                     Button {
                         if isOn { selected.removeAll { $0 == emoji } } else if selected.count < max { selected.append(emoji) }

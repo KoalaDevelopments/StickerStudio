@@ -67,6 +67,7 @@ fun PackDetailScreen(
     packId: UUID,
     onEdit: (StickerPack) -> Unit,
     onAddSticker: (StickerPack) -> Unit,
+    onOpenSticker: (StickerPack, Sticker) -> Unit,
     onAddToWhatsApp: (StickerPack) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -119,7 +120,8 @@ fun PackDetailScreen(
                             val cellModifier = Modifier.weight(1f).aspectRatio(1f)
                             if (cell is Sticker) {
                                 StickerTile(
-                                    cell, StickerStorage.file(context, pack.id, cell.image), index, organizing, pack.stickers.size, cellModifier,
+                                    cell, StickerStorage.file(context, pack.id, cell.image), index, organizing, pack.stickers.size,
+                                    if (organizing) cellModifier else cellModifier.clickable(role = Role.Button) { onOpenSticker(pack, cell) },
                                     onMove = { offset ->
                                         val list = pack.stickers.toMutableList()
                                         Collections.swap(list, index, index + offset)

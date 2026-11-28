@@ -9,6 +9,7 @@ struct PackDetailView: View {
     let packID: StickerPack.ID
     var onEdit: (StickerPack) -> Void = { _ in }
     var onAddSticker: (StickerPack) -> Void = { _ in }
+    var onOpenSticker: (StickerPack, Sticker) -> Void = { _, _ in }
     var onAddToWhatsApp: (StickerPack) -> Void = { _ in }
     var onClose: () -> Void
 
@@ -73,6 +74,8 @@ struct PackDetailView: View {
                                     canMoveLeft: index > 0, canMoveRight: index < pack.stickers.count - 1,
                                     onMove: { move(from: index, by: $0) },
                                     onDelete: { stickerToDelete = sticker.id })
+                            .onTapGesture { if !organizing { onOpenSticker(pack, sticker) } }
+                            .accessibilityAddTraits(organizing ? [] : .isButton)
                     }
                     if !organizing && pack.stickers.count < max {
                         Button { onAddSticker(pack) } label: {

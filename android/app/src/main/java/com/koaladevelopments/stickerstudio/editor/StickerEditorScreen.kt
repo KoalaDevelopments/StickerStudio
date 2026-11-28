@@ -21,9 +21,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -217,18 +216,24 @@ internal fun EmojiPicker(selected: MutableList<String>) {
     Column(verticalArrangement = Arrangement.spacedBy(KODevSpace.space2)) {
         Text("EMOJIS (${selected.size} DE $max)", style = KODevType.caption.copy(fontWeight = FontWeight.Bold))
         Text("Ajudam a achar a figurinha na busca do WhatsApp.", style = KODevType.caption.copy(letterSpacing = 0.sp), color = c.inkMuted)
-        LazyVerticalGrid(GridCells.Fixed(6)) {
-            items(SUGGESTIONS) { emoji ->
-                val on = emoji in selected
-                Box(
-                    Modifier
-                        .heightIn(min = 48.dp)
-                        .then(if (on) Modifier.background(c.bgRaised).border(2.dp, c.accent) else Modifier)
-                        .toggleable(on, enabled = on || selected.size < max, role = Role.Checkbox) {
-                            if (on) selected.remove(emoji) else selected.add(emoji)
-                        },
-                    contentAlignment = Alignment.Center,
-                ) { Text(emoji, fontSize = 28.sp) }
+        // Plain rows, not a lazy grid: 24 cells, and callers may scroll.
+        // Picked emojis outside the suggestions come first, so they can be unpicked.
+        (selected.filterNot { it in SUGGESTIONS } + SUGGESTIONS).chunked(6).forEach { row ->
+            Row {
+                row.forEach { emoji ->
+                    val on = emoji in selected
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .then(if (on) Modifier.background(c.bgRaised).border(2.dp, c.accent) else Modifier)
+                            .toggleable(on, enabled = on || selected.size < max, role = Role.Checkbox) {
+                                if (on) selected.remove(emoji) else selected.add(emoji)
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) { Text(emoji, fontSize = 28.sp) }
+                }
+                repeat(6 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
